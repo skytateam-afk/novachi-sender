@@ -7,5 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in js/press-strip.js assets/press/yahoo-finance.webp index.html; do echo "$u $(curl -s -o /dev/null -w '%{http_code}' https://www.novachigroup.com/$u)"; done
-          curl -s https://www.novachigroup.com/index.html | grep -c "data-press-strip"
+          echo "truvasse: $(curl -sL https://www.truvasse.com/ | grep -o 'launch news was published on\|featured on' | head -3 | tr '\n' ' ')"
+          echo "qivo: $(curl -sL https://qivo.tregox.com/ | grep -o 'featured on\|launch news' | head -3 | tr '\n' ' ')"
+          curl -sIL https://qivo.tregox.com/ | grep -i "^location\|^HTTP" | head -5
