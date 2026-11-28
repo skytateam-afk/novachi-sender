@@ -7,6 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "truvasse: $(curl -sL https://www.truvasse.com/ | grep -o 'launch news was published on\|featured on' | head -3 | tr '\n' ' ')"
-          echo "qivo: $(curl -sL https://qivo.tregox.com/ | grep -o 'featured on\|launch news' | head -3 | tr '\n' ' ')"
+          echo "truvasse: $(curl -sL https://www.truvasse.com/ | grep -o 'news was featured on\|launch news was published on\|press/yahoo-finance.webp' | head -3 | tr '\n' ' ')"
+          echo "qivo: $(curl -sL https://qivo.tregox.com/ | grep -o 'news was featured on\|launch news\|press/yahoo-finance.webp' | head -3 | tr '\n' ' ')"
           curl -sIL https://qivo.tregox.com/ | grep -i "^location\|^HTTP" | head -5
