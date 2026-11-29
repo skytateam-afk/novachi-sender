@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "truvasse: $(curl -sL https://www.truvasse.com/ | grep -o 'news was featured on\|launch news was published on\|press/yahoo-finance.webp' | head -3 | tr '\n' ' ')"
-          echo "qivo: $(curl -sL https://qivo.tregox.com/ | grep -o 'news was featured on\|launch news\|press/yahoo-finance.webp' | head -3 | tr '\n' ' ')"
-          curl -sIL https://qivo.tregox.com/ | grep -i "^location\|^HTTP" | head -5
+          for s in truvasse truvasse-mitchel truvasse-jennifer skyta skyta-mitchel qivo qivo-mitchel qivo-jennifer loopups loopups-princess selah; do
+            for b in https://qivo.tregox.com/meet https://qivo.tregox.com/qivo/meet; do
+              echo "RES $b/$s $(curl -s -o /tmp/p -w '%{http_code}' $b/$s) $(grep -o '<title>[^<]*' /tmp/p | head -1)"
+            done
+          done
