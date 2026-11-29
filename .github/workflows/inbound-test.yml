@@ -7,8 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for s in truvasse truvasse-mitchel truvasse-jennifer skyta skyta-mitchel qivo qivo-mitchel qivo-jennifer loopups loopups-princess selah; do
-            for b in https://qivo.tregox.com/meet https://qivo.tregox.com/qivo/meet; do
-              echo "RES $b/$s $(curl -s -o /tmp/p -w '%{http_code}' $b/$s) $(grep -o '<title>[^<]*' /tmp/p | head -1)"
-            done
+          for d in tregox.com novachigroup.com skyta.space loopups.com; do
+            echo "MX $d: $(dig +short MX $d | tr '\n' ' ')"
+            echo "SPF $d: $(dig +short TXT $d | grep -i spf)"
+            echo "DMARC $d: $(dig +short TXT _dmarc.$d)"
+            echo "TENANT $d: $(curl -s https://login.microsoftonline.com/$d/.well-known/openid-configuration | grep -o '"issuer":"[^"]*')"
           done
