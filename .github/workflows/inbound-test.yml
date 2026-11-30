@@ -6,14 +6,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          BYPASS: ${{ secrets.VERCEL_BYPASS }}
-          BASE: ${{ secrets.ENGINE_URL }}
-          PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          C=(-s -m 75 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
-          curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
-          echo "PLAN $(curl "${C[@]}" "$BASE/api/gmail/batch?batch=gulf-2026-11-30&date=2026-11-30" | jq -c '{batch,window,plan:[.plan[]?|{s:.sender,today}]}')"
-          for s in princess mitchel jennifer; do
-            echo "TEST $s $(curl "${C[@]}" -H 'content-type: application/json' -d "{\"sender\":\"$s@gettruvasse.com\",\"batch\":\"gulf-2026-11-30\",\"test\":true}" "$BASE/api/gmail/batch" | jq -c '{ok,test,checkResult,error,c:.sample.company}')"
+      - run: |
+          sudo apt-get -qq install -y whois >/dev/null 2>&1
+          for d in getskyta.com tryskyta.com skytaacademy.com joinskyta.com getqivo.com tryqivo.com qivohq.com useqivo.com getloopups.com loopupshq.com tryloopups.com loopupsapp.com; do
+            ns=$(dig +short NS $d | head -1); w=$(whois $d 2>/dev/null | grep -ciE "No match for|NOT FOUND|No Data Found")
+            echo "DOM $d ns=${ns:-none} free=$w"
           done
