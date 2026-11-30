@@ -7,8 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          sudo apt-get -qq install -y whois >/dev/null 2>&1
           for d in getskyta.com tryskyta.com skytaacademy.com joinskyta.com getqivo.com tryqivo.com qivohq.com useqivo.com getloopups.com loopupshq.com tryloopups.com loopupsapp.com; do
-            ns=$(dig +short NS $d | head -1); w=$(whois $d 2>/dev/null | grep -ciE "No match for|NOT FOUND|No Data Found")
-            echo "DOM $d ns=${ns:-none} free=$w"
+            c=$(curl -s -o /dev/null -w '%{http_code}' https://rdap.verisign.com/com/v1/domain/$d)
+            echo "DOM $d $( [ "$c" = 404 ] && echo FREE || echo taken )"
           done
