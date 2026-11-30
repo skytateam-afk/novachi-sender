@@ -6,8 +6,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - shell: bash
+        run: |
           for d in getskyta.com tryskyta.com skytaacademy.com joinskyta.com getqivo.com tryqivo.com qivohq.com useqivo.com getloopups.com loopupshq.com tryloopups.com loopupsapp.com; do
-            c=$(curl -s -o /dev/null -w '%{http_code}' https://rdap.verisign.com/com/v1/domain/$d)
+            c=$(curl -s -m 20 -o /dev/null -w '%{http_code}' https://rdap.verisign.com/com/v1/domain/$d || true)
             echo "DOM $d $( [ "$c" = 404 ] && echo FREE || echo taken )"
           done
