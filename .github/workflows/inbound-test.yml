@@ -13,7 +13,7 @@ jobs:
         run: |
           C=(-s -m 75 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
-          echo "PLAN $(curl "${C[@]}" "$BASE/api/gmail/batch?batch=gulf-2026-11-30&date=2026-11-30" | jq -c '{batch,window,plan:[.plan[]?|{s:.sender,today}]}')"
+          echo "PLAN $(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-03&date=2026-11-30" | jq -c '{batch,window,plan:[.plan[]?|{s:.sender,today}]}')"
           for s in princess mitchel jennifer; do
-            echo "TEST $s $(curl "${C[@]}" -H 'content-type: application/json' -d "{\"sender\":\"$s@gettruvasse.com\",\"batch\":\"gulf-2026-11-30\",\"test\":true}" "$BASE/api/gmail/batch" | jq -c '{ok,test,checkResult,error,c:.sample.company,subj:.sample.subject}')"
+            echo "TEST $s $(curl "${C[@]}" -H 'content-type: application/json' -d "{\"sender\":\"$s@gettruvasse.com\",\"batch\":\"truvasse-2026-12-03\",\"test\":true}" "$BASE/api/gmail/batch" | jq -c '{ok,test,checkResult,error,c:.sample.company,subj:.sample.subject}')"
           done
