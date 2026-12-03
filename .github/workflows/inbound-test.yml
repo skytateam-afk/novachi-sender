@@ -16,5 +16,6 @@ jobs:
           curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-03&report=1" > r.json
           jq -c '.ok,.date' r.json
           jq -c '.report[]? | {keys: (keys)}' r.json | head -3
-          jq -c '.report' r.json | head -c 6000; echo
+          jq -c '.report[] | {sender,onList,sentAllToday,sentFromList: (.sentFromList|if type=="array" then length else . end), sent: (.sent|if type=="array" then length else . end)}' r.json
+          jq -r '.report[].sent[]? | [.to // .email // tostring] | @tsv' r.json | head -5
 # addr check 1796306131
