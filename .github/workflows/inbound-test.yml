@@ -19,3 +19,4 @@ jobs:
           jq -c '.report[] | {sender,onList,sentAllToday,sentFromList: (.sentFromList|if type=="array" then length else . end), sent: (.sent|if type=="array" then length else . end)}' r.json
           jq -r '.report[].sent[]? | [.to // .email // tostring] | @tsv' r.json | head -5
 # addr check 1796306131
+# r 1796318764
