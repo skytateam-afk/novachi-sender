@@ -5,23 +5,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - env:
           BYPASS: ${{ secrets.VERCEL_BYPASS }}
           BASE: ${{ secrets.ENGINE_URL }}
           PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          C=(-s -m 75 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
+          C=(-s -m 280 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
-          for i in $(seq 1 40); do
-            p=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=direct-2026-12-04" | jq -r '.batch')
-            [ "$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=direct-2026-12-04" | jq -r ".preview|length")" = "1" ] && [ $i -gt 6 ] && break; echo "waiting for deploy"; sleep 20
-          done
           for i in $(seq 1 30); do
-            r=$(curl "${C[@]}" -H 'content-type: application/json' -d '{"sender":"princess@gettruvasse.com","batch":"direct-2026-12-04","cursor":0}' "$BASE/api/gmail/batch")
-            st=$(echo "$r" | jq -r '.status // .error')
-            echo "$(TZ=America/New_York date +%H:%M:%S) $st $(echo "$r" | jq -c '{c:.sent.company,id:(.sent.gmailId!=null),w:.waitSeconds,sk:[.skipped[]?.reason]}')"
-            case "$st" in sent|finished|skipped) break;; esac
-            sleep 20
+            r=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-04&bounces=1")
+            echo "$r" | jq -e '.out' >/dev/null 2>&1 && break; echo "waiting for deploy"; sleep 20
           done
+          M='s/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/[x]@\1/g'
+          echo "$r" | jq -r '.out[] | "INBOX \(.sender|split("@")[0]) sentToday=\(.sentToday) bounces=\(.bounces|length)"'
+          echo "$r" | jq -r '.out[] | .sender as $s | .bounces[] | "B \($s|split("@")[0]) | \(.at/1000|strftime("%H:%M")) | \(.to) | \(.subject[0:60]) | \(.snippet[0:230])"' | sed -E "$M"
+          echo "REPORT $(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-04&report=1" | jq -c '[.report[]?|{s:(.sender|split("@")[0]),onList,sentFromList,sentAllToday}]')"
