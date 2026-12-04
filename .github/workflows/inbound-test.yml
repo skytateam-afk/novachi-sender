@@ -16,7 +16,7 @@ jobs:
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
           for i in $(seq 1 40); do
             p=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=direct-2026-12-04" | jq -r '.batch')
-            [ "$p" = "direct-2026-12-04" ] && break; echo "waiting for deploy"; sleep 20
+            [ "$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=direct-2026-12-04" | jq -r ".preview|length")" = "1" ] && [ $i -gt 6 ] && break; echo "waiting for deploy"; sleep 20
           done
           for i in $(seq 1 30); do
             r=$(curl "${C[@]}" -H 'content-type: application/json' -d '{"sender":"princess@gettruvasse.com","batch":"direct-2026-12-04","cursor":0}' "$BASE/api/gmail/batch")
