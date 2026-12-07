@@ -5,7 +5,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - env:
           BYPASS: ${{ secrets.VERCEL_BYPASS }}
@@ -14,11 +14,10 @@ jobs:
         run: |
           C=(-s -m 280 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
-          for i in $(seq 1 30); do
-            r=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-04&bounces=1")
-            echo "$r" | jq -e '.out' >/dev/null 2>&1 && break; echo "waiting for deploy"; sleep 20
+          for s in princess mitchel jennifer; do
+            echo "TEST $s $(curl "${C[@]}" -H 'content-type: application/json' -d "{\"sender\":\"$s@gettruvasse.com\",\"batch\":\"truvasse-2026-12-04\",\"test\":true}" "$BASE/api/gmail/batch" | jq -c '{ok,error}')"
           done
-          M='s/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/[x]@\1/g'
+          sleep 150
+          r=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-04&bounces=1")
           echo "$r" | jq -r '.out[] | "INBOX \(.sender|split("@")[0]) sentToday=\(.sentToday) bounces=\(.bounces|length)"'
-          echo "$r" | jq -r '.out[] | .sender as $s | .bounces[] | "B \($s|split("@")[0]) | \(.at/1000|strftime("%H:%M")) | \(.to) | \(.subject[0:60]) | \(.snippet[0:230])"' | sed -E "$M"
-          echo "REPORT $(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-04&report=1" | jq -c '[.report[]?|{s:(.sender|split("@")[0]),onList,sentFromList,sentAllToday}]')"
+          echo "$r" | jq -r '.out[] | .sender as $s | .bounces[] | "B \($s|split("@")[0]) | \(.at/1000|strftime("%H:%M")) | \(.snippet[0:120])"' | sed -E 's/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/[x]@\1/g'
