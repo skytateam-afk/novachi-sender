@@ -14,10 +14,14 @@ jobs:
         run: |
           C=(-s -m 290 -b jar -c jar -H "x-vercel-protection-bypass: $BYPASS" -H "x-novachi-runner: 1")
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
-          r=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-08&date=2026-12-08&precheck=1")
-          echo "FRESH $(echo "$r" | jq -c '[.items[]|select(.fresh)]|group_by(.sender)|map({s:(.[0].sender|split("@")[0]),n:length})')"
-          echo "$r" | jq -r '.items[]|select(.fresh)|"F \(.sender|split("@")[0]) | \(.id)"'
-          echo "STALE $(echo "$r" | jq -c '[.items[]|select(.fresh|not)|.reason]|group_by(.)|map({r:.[0],n:length})')"
+          : > all.json
+          for f in $(seq 0 12 132); do
+            curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-08&date=2026-12-08&precheck=1&from=$f&n=12" | jq -c '.items[]' >> all.json || echo "PAGE $f failed"
+          done
+          echo "COUNT $(wc -l < all.json)"
+          echo "FRESH $(jq -s -c '[.[]|select(.fresh)]|group_by(.sender)|map({s:(.[0].sender|split("@")[0]),n:length})' all.json)"
+          jq -r 'select(.fresh)|"F \(.sender|split("@")[0]) | \(.id)"' all.json
+          echo "STALE $(jq -s -c '[.[]|select(.fresh|not)|.reason]|group_by(.)|map({r:.[0],n:length})' all.json | sed -E 's/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/[x]@\1/g')"
           for s in princess mitchel jennifer; do
             echo "TEST $s $(curl "${C[@]}" -H 'content-type: application/json' -d "{\"sender\":\"$s@gettruvasse.com\",\"batch\":\"truvasse-2026-12-08\",\"test\":true}" "$BASE/api/gmail/batch" | jq -c '{ok,error}')"
           done
