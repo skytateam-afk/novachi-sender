@@ -16,7 +16,7 @@ jobs:
           curl "${C[@]}" -H 'content-type: application/json' -d "$(jq -n --arg p "$PASSWORD" '{password:$p}')" "$BASE/api/login" | jq -c '{ok}'
           : > all.json
           for f in 0 12 24 36; do
-            curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-08&date=2026-12-08&precheck=1&from=$f&n=12" | jq -c '.items[]' >> all.json || echo "PAGE $f failed"
+            curl "${C[@]}" "$BASE/api/gmail/batch?batch=truvasse-2026-12-08&date=2026-12-08&precheck=1&sentsince=2026-12-08&from=$f&n=12" | jq -c '.items[]' >> all.json || echo "PAGE $f failed"
           done
           jq -r 'select(.fresh)|"UNSENT \(.id)"' all.json
           echo "COUNT $(wc -l < all.json)"
