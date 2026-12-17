@@ -19,6 +19,11 @@ if [ "${PROBE:-}" = "1" ]; then
   pv=$(curl "${C[@]}" "$BASE/api/gmail/batch?batch=$BATCH&date=$PD")
   echo "Plan for $PD, emails queued per inbox: $(echo "$pv" | jq -c '[.plan[]?|.today]' 2>/dev/null)"
   for pg in truvasse skyta qivo loopups; do echo "Booking page $pg: $(curl -s -o /dev/null -w '%{http_code}' -m 30 "https://qivo.tregox.com/api/qivo/meet/$pg")"; done
+  bq=$(curl "${C[@]}" -m 120 "$BASE/api/gmail/batch?batch=$BATCH&bounces=1")
+  echo "Bounce check for $(echo "$bq" | jq -r '.date // "?"' 2>/dev/null): $(echo "$bq" | jq -c '{ok,error}' 2>/dev/null)"
+  echo "$bq" | jq -r '.out[]? | "  \(.sender|split("@")[0]): sent today \(.sentToday), bounces \(.bounces|length)"' 2>/dev/null
+  echo "Bounce reasons (counts):"
+  echo "$bq" | jq -r '.out[]?.bounces[]?.snippet // ""' 2>/dev/null | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/[address]/g; s/[0-9]{3,}/#/g' | cut -c1-90 | sort | uniq -c | sort -rn | head -15
   echo "Probe only, nothing sent."; exit 0
 fi
 SENDERS="princess@gettruvasse.com mitchel@gettruvasse.com jennifer@gettruvasse.com"
